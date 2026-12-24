@@ -17,6 +17,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Restore original SalaStock icon
+        run: |
+          python3 - <<'PY'
+          import base64, re, pathlib
+          s = pathlib.Path('icon-512.svg').read_text()
+          p = pathlib.Path('android-ocr/app/src/main/res/drawable-nodpi/salastock_icon.png')
+          p.parent.mkdir(parents=True, exist_ok=True)
+          p.write_bytes(base64.b64decode(re.search(r'data:image/png;base64,([^"]+)', s).group(1)))
+          m = pathlib.Path('android-ocr/app/src/main/AndroidManifest.xml')
+          m.write_text(m.read_text().replace('<application ', '<application android:icon="@drawable/salastock_icon" android:roundIcon="@drawable/salastock_icon" '))
+          PY
       - run: gradle -p android-ocr assembleDebug
       - uses: actions/upload-artifact@v4
         with:
