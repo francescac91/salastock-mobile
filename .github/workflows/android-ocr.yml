@@ -28,8 +28,30 @@ jobs:
           m = pathlib.Path('android-ocr/app/src/main/AndroidManifest.xml')
           m.write_text(m.read_text().replace('<application ', '<application android:icon="@drawable/salastock_icon" android:roundIcon="@drawable/salastock_icon" '))
           PY
+      - name: Bundle offline export and barcode libraries
+        run: |
+          set -euo pipefail
+          dir=android-ocr/app/src/main/assets/vendor
+          mkdir -p "$dir"
+          curl --fail --location --silent --show-error --retry 3 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js' -o "$dir/zxing.min.js"
+          test -s "$dir/zxing.min.js"
+          curl --fail --location --silent --show-error --retry 3 'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js' -o "$dir/jspdf.umd.min.js"
+          test -s "$dir/jspdf.umd.min.js"
+          curl --fail --location --silent --show-error --retry 3 'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js' -o "$dir/jspdf.plugin.autotable.min.js"
+          test -s "$dir/jspdf.plugin.autotable.min.js"
+          curl --fail --location --silent --show-error --retry 3 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js' -o "$dir/exceljs.min.js"
+          test -s "$dir/exceljs.min.js"
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('android-ocr/app/src/main/assets/index.html').read_text()
+          assert not re.search(r'https://cdn\\.jsdelivr\\.net/', html)
+          js = re.search(r'<script>(.*)</script>', html, re.S).group(1)
+          Path('/tmp/salastock-check.js').write_text(js)
+          PY
+          node --check /tmp/salastock-check.js
       - run: gradle -p android-ocr assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: SalaStock-OCR-APK
+          name: SalaStock-Locale-1.1.2-APK
           path: android-ocr/app/build/outputs/apk/debug/app-debug.apk
