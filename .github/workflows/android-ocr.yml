@@ -50,6 +50,8 @@ jobs:
           Path('/tmp/salastock-check.js').write_text(js)
           PY
           node --check /tmp/salastock-check.js
+      - name: Test offline field interpretation
+        run: node android-ocr/tests/label-fields.test.js
       - name: Test original label parser
         run: |
           mkdir -p /tmp/salastock-label-test
@@ -58,5 +60,5 @@ jobs:
       - run: gradle -p android-ocr assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: SalaStock-Locale-1.1.3-APK
+          name: SalaStock-Locale-1.1.4-APK
           path: android-ocr/app/build/outputs/apk/debug/app-debug.apk
