@@ -9,3 +9,11 @@ assert.equal(L.parse('(10)LOT-A\nLOT LOT-B').lot,'');
 assert.equal(L.parse('REF ABC-R35',{},[{ref:'ABC-R35',name:'One',area:'Chirurgia'},{ref:'ABC-R35',name:'Two',area:'Chirurgia'}],'Chirurgia').name,'');
 assert.equal(L.parse('(17)280230').expiry,'');
 console.log('Offline interpretation and catalog lookup regression tests passed');
+
+let fresh=L.parse(raw,{},[],'Chirurgia');assert.equal(fresh.name,'');assert.equal(fresh.ref,'ABC-R35');assert.equal(fresh.lot,'X77D08');assert.equal(fresh.expiry,'2028-08-31');
+assert.equal(L.parse('REF: XYZ-42\nLOT L333\nEXP 31/08/2028').expiry,'2028-08-31');
+assert.equal(L.parse('[REF] XYZ-42\nLOT L333\nEXPIRY DATE\n2028-08-31').ref,'XYZ-42');
+assert.equal(L.parse('Product\nREF\nXYZ-42\nLOT 12345\nSCADENZA: 2028-08-31').ref,'XYZ-42');
+assert.equal(L.parse('REF\nLOT\nEXP 2028-08-31').ref,'');
+assert.equal(L.parse('REF A123\nREF B456').ref,'');
+console.log('Empty archive OCR and date formats passed');

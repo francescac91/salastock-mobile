@@ -60,5 +60,5 @@ jobs:
       - run: gradle -p android-ocr assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: SalaStock-Locale-1.1.4-APK
+          name: SalaStock-Locale-1.1.5-APK
           path: android-ocr/app/build/outputs/apk/debug/app-debug.apk
